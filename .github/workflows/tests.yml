@@ -73,7 +73,7 @@ jobs:
         run: docker compose run --rm --no-deps task-service sh -c 'pip install -r requirements-test.txt && python -m pytest -q tests'
 
       - name: API smoke checks
-        run: python tools/smoke_api_ci.py
+        run: python -m pytest -v tests/test_integration.py -k "test_health_endpoints or test_protected_endpoints_without_token"
         env:
           TM_AUTH_URL: http://127.0.0.1:18001
           TM_TASK_URL: http://127.0.0.1:18002
