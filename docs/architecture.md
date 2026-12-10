@@ -1,105 +1,67 @@
-# Architecture
+# System architecture
 
-The project is designed as a microservices-based task management system.
+[← Back to project](../README.md)
 
-## Main Components
+## Intent and scope
 
-### React Client
+A Task Manager MVP divided into three FastAPI services and a React frontend. The services expose REST APIs, are deployed as separate Docker containers and use PostgreSQL 15 for persistence.
 
-The web client is a simple React application used to demonstrate the main user flow:
-
-- registration
-- login
-- task creation
-- task list
-- task filtering and searching
-- status update
-- task deletion
-- notifications
-
-The client communicates only with REST APIs. It does not connect directly to the database.
-
-### Auth Service
-
-Responsible for authentication and user management:
-
-- user registration
-- user login
-- password hashing
-- JWT generation
-- JWT validation
-- current user endpoint
-- role management
-
-### Task Service
-
-Responsible for task management:
-
-- create task
-- list tasks
-- task details
-- update task
-- delete task
-- assign task
-- filter by status and priority
-- search by title and description
-
-### Notification Service
-
-Responsible for notifications:
-
-- receive internal notification events
-- list user notifications
-- mark notifications as read
-
-### PostgreSQL
-
-A relational database is used for persistent storage. Only backend services communicate with PostgreSQL.
-
-## Communication
-
-```text
-React Client
-    |
-    | HTTP REST API
-    v
-Auth Service       Task Service       Notification Service
-    |                   |                     |
-    | SQLAlchemy        | SQLAlchemy          | SQLAlchemy
-    v                   v                     v
-PostgreSQL database environment
+```mermaid
+flowchart TB
+ subgraph Client[Presentation]
+  Web["React + Vite client"]
+ end
+ subgraph Backend[FastAPI services]
+  Auth["Auth Service<br/>8001"]
+  Task["Task Service<br/>8002"]
+  Note["Notification Service<br/>8003"]
+ end
+ DB[("PostgreSQL<br/>shared tasks_db")]
+ Web -->|register, login, users| Auth
+ Web -->|task CRUD, assignment, audit| Task
+ Web -->|inbox, mark read| Note
+ Task -->|GET /internal/auth/validate| Auth
+ Note -->|GET /internal/auth/validate| Auth
+ Task -->|POST /internal/notifications| Note
+ Auth --> DB
+ Task --> DB
+ Note --> DB
+ style Client fill:#edf7fd,stroke:#508fb9
+ style Backend fill:#f2f6fb,stroke:#91aec9
+ style DB fill:#e8f7f1,stroke:#259d86
 ```
 
-Task Service can also send internal HTTP requests to Notification Service when a task is created, assigned or updated.
+## Responsibility boundaries
+
+| Service | Responsibility | Primary endpoints |
+|:--|:--|:--|
+| Auth | Register, authenticate, issue/validate JWT, users and roles | `/auth/register`, `/auth/login`, `/auth/me`, `/users`, `/internal/auth/validate` |
+| Task | CRUD, assignment, status, filtering, task history and audit | `/tasks`, `/tasks/{task_id}`, `/tasks/{task_id}/assign`, `/audit-logs` |
+| Notification | Store/list personal notifications and mark read | `/internal/notifications`, `/notifications`, `/notifications/{notification_id}/read` |
 
 ## Authorization
 
-The system uses JWT access tokens.
+The client sends a bearer JWT to protected backend endpoints. Auth Service supplies an internal token validation endpoint used by Task Service and Notification Service. Role authorization is enforced server-side. The MVP supports `user`, `manager`, `admin`.
 
-1. User logs in through Auth Service.
-2. Auth Service returns JWT token.
-3. Client sends token in the `Authorization` header.
-4. Task Service and Notification Service validate the token using the same secret key.
-5. Services use user id and role from the token to protect resources.
+The first registered account becomes `admin` when the database is fresh. Regular users only see owned or assigned tasks; managers and administrators can coordinate tasks more broadly. Only administrators manage roles. Notifications are personal for each authenticated account.
 
-## Roles
+## Storage trade-off
 
-Supported roles:
+All three services currently connect to a **single PostgreSQL instance and shared database**. This simplifies local reproducibility and thesis demonstration but increases coupling. It should not be described as fully autonomous database-per-service microservices. Entity IDs are used across service boundaries; production-level schema isolation and migration ownership are out of MVP scope.
 
-- `user`
-- `manager`
-- `admin`
+## Observability and error handling
 
-The first registered user becomes `admin` automatically.
-
-## Error Format
-
-All services use a consistent error response format:
+Each API offers `/health` and OpenAPI/Swagger. Request logging and structured errors help diagnose issues. Example error shape:
 
 ```json
-{
-  "code": "ERROR_CODE",
-  "message": "Description of the error",
-  "details": "Optional additional information"
-}
+{"code":"VALIDATION_ERROR","message":"Request validation failed","details":[]}
 ```
+
+## Design limitations
+
+- HTTP on localhost is appropriate for local demonstration, but a real Internet deployment requires HTTPS and appropriate secret management.
+- Notification Service handles **in-app notifications**; email sending is not a completed capability.
+- Shared PostgreSQL database is one of the explicit MVP compromises.
+- AWS deployment was demonstrated during development, but not promised to be continuously running.
+
+See [communication diagram](communication-diagram.md), [data model](database-diagram.md), [AWS deployment](aws-deployment.md).

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
+<title id="title">Task Manager — cloud microservices project</title><desc id="desc">Editorial hero with service panels connected to database and cloud, on a dark blue gradient.</desc>
+<defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#0a1525"/><stop offset="1" stop-color="#14344a"/></linearGradient><linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#4dd0b2"/><stop offset="1" stop-color="#72baf7"/></linearGradient><filter id="sh"><feDropShadow dx="0" dy="7" stdDeviation="10" flood-opacity=".22"/></filter></defs>
+<rect width="1280" height="420" rx="25" fill="url(#bg)"/>
+<g stroke="#29506c" opacity=".55"><path d="M0 0V420"/><path d="M48 0V420"/><path d="M96 0V420"/><path d="M144 0V420"/><path d="M192 0V420"/><path d="M240 0V420"/><path d="M288 0V420"/><path d="M336 0V420"/><path d="M384 0V420"/><path d="M432 0V420"/><path d="M480 0V420"/><path d="M528 0V420"/><path d="M576 0V420"/><path d="M624 0V420"/><path d="M672 0V420"/><path d="M720 0V420"/><path d="M768 0V420"/><path d="M816 0V420"/><path d="M864 0V420"/><path d="M912 0V420"/><path d="M960 0V420"/><path d="M1008 0V420"/><path d="M1056 0V420"/><path d="M1104 0V420"/><path d="M1152 0V420"/><path d="M1200 0V420"/><path d="M1248 0V420"/><path d="M0 0H1280"/><path d="M0 48H1280"/><path d="M0 96H1280"/><path d="M0 144H1280"/><path d="M0 192H1280"/><path d="M0 240H1280"/><path d="M0 288H1280"/><path d="M0 336H1280"/><path d="M0 384H1280"/></g>
+<circle cx="1100" cy="60" r="185" fill="#248eaa" opacity=".09"/>
+<rect x="67" y="67" width="180" height="7" rx="3.5" fill="url(#a)"/>
+<text x="66" y="129" fill="#f0f9ff" font-family="Arial,sans-serif" font-size="51" font-weight="700">Task Manager</text>
+<text x="67" y="169" fill="#83d7ca" font-family="Arial,sans-serif" font-size="21" font-weight="600" letter-spacing="1.7">CLOUD MICROSERVICES</text>
+<text x="67" y="216" fill="#c0d0dc" font-family="Arial,sans-serif" font-size="18">Engineering thesis · FastAPI · React · PostgreSQL</text>
+<rect x="68" y="263" rx="19" width="152" height="37" fill="#1f4a54" stroke="#2b897d"/>
+<text x="144" y="287" text-anchor="middle" fill="#d5fff2" font-family="Arial,sans-serif" font-size="15">JWT + RBAC</text>
+<rect x="232" y="263" rx="19" width="166" height="37" fill="#233f60" stroke="#4b80ae"/>
+<text x="315" y="287" text-anchor="middle" fill="#d8eaff" font-family="Arial,sans-serif" font-size="15">Docker Compose</text>
+<rect x="68" y="332" rx="5" width="322" height="2" fill="#355670"/>
+<text x="67" y="360" fill="#9ab4c8" font-family="Arial,sans-serif" font-size="15">Authentication · Tasks · Notifications</text>
+<!-- visual stack -->
+<g filter="url(#sh)" font-family="Arial,sans-serif">
+<rect x="560" y="90" width="166" height="88" rx="13" fill="#1e4057" stroke="#4ba4b9" stroke-width="2"/>
+<text x="643" y="122" fill="#65ddcc" text-anchor="middle" font-size="14" font-weight="600">IDENTITY</text>
+<text x="643" y="151" fill="#f6fbff" text-anchor="middle" font-size="20" font-weight="700">Auth API</text>
+<rect x="748" y="90" width="166" height="88" rx="13" fill="#1e4057" stroke="#4ba4b9" stroke-width="2"/>
+<text x="831" y="122" fill="#65ddcc" text-anchor="middle" font-size="14" font-weight="600">WORKFLOW</text>
+<text x="831" y="151" fill="#f6fbff" text-anchor="middle" font-size="20" font-weight="700">Task API</text>
+<rect x="936" y="90" width="254" height="88" rx="13" fill="#1e4057" stroke="#4ba4b9" stroke-width="2"/>
+<text x="1063" y="122" fill="#65ddcc" text-anchor="middle" font-size="14" font-weight="600">EVENTS</text>
+<text x="1063" y="151" fill="#f6fbff" text-anchor="middle" font-size="20" font-weight="700">Notification API</text>
+<path d="M643 178V232H872M831 178V232M1063 178V232H872" fill="none" stroke="#5d9bb4" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="745" y="232" width="256" height="89" rx="13" fill="#21544f" stroke="#5fd1b4" stroke-width="2"/>
+<ellipse cx="873" cy="251" rx="45" ry="9" fill="none" stroke="#a0f1d7" stroke-width="2"/>
+<text x="873" y="289" fill="#f4fff9" text-anchor="middle" font-size="19" font-weight="700">PostgreSQL 15</text>
+<rect x="936" y="347" width="255" height="34" rx="17" fill="#163953" stroke="#4e7790"/>
+<text x="1063" y="369" fill="#daebf9" text-anchor="middle" font-size="15">AWS · ECS · RDS · ALB</text>
+</g>
+</svg>

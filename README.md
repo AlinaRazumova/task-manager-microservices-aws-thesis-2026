@@ -1,450 +1,159 @@
-# Microservices Backend Project
+# Task Manager · Cloud Microservices Engineering Thesis
 
-Cloud-based task management system designed in a microservices architecture with AWS deployment in mind.
+<p align="center">
+  <img src="assets/hero.svg" alt="Task Manager — React, FastAPI microservices, PostgreSQL and AWS" width="100%" />
+</p>
 
-The project implements a working MVP for a task management system. It includes authentication, JWT-based authorization, user roles, task CRUD, task assignment, filtering, searching, notifications, PostgreSQL integration, Docker Compose environment, Swagger/OpenAPI documentation and a React web client.
+<p align="center">
+  <strong>Engineering thesis project</strong> · FastAPI · React · PostgreSQL · Docker Compose · AWS
+</p>
 
-## Project Goal
+<p align="center">
+  <a href="https://github.com/AlinaRazumova/task-manager-microservices-aws-thesis-2026/actions/workflows/tests.yml"><img alt="Automated tests" src="https://github.com/AlinaRazumova/task-manager-microservices-aws-thesis-2026/actions/workflows/tests.yml/badge.svg" /></a>
+  <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" />
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Containers-Docker%20Compose-2496ED?logo=docker&logoColor=white" />
+  <img alt="AWS" src="https://img.shields.io/badge/Cloud-AWS-232F3E?logo=amazonaws&logoColor=white" />
+</p>
 
-The goal of the project is to design and implement a cloud-based task management system for individual users and small teams.
+> **Project status:** Working local MVP with automated tests. AWS deployment was implemented and demonstrated during development; cloud resources may be stopped to control costs. The CI badge reflects the *actual* latest GitHub Actions result once the workflow is published.
 
-The system supports user authentication, role-based access control, task management and basic CRUD operations through REST API. The architecture is based on separated backend services communicating through HTTP REST APIs.
+## At a glance
 
-## Implemented MVP Features
+Task Manager is a browser-based task coordination application built as three Python **FastAPI** backend services and a **React/Vite** client. It demonstrates microservice boundaries, HTTP REST communication, JWT authentication, role-based authorization, persistent storage, event notifications, and an AWS-oriented deployment architecture.
 
-- user registration
-- user login
-- JWT-based authentication
-- protected endpoints using access tokens
-- role-based access control for `user`, `manager` and `admin`
-- administrator role management
-- creating tasks
-- viewing task list and task details
-- editing tasks
-- deleting tasks
-- assigning tasks to users
-- managing task status, priority and deadline
-- filtering tasks by status and priority
-- searching tasks by title and description
-- notifications for task events
-- Swagger/OpenAPI documentation
-- PostgreSQL database
-- Docker Compose local environment
-- React web client
-- administrator users panel in the frontend
-- task assignment through a users dropdown in the frontend
-- task editing form in the frontend
+| Area | Implementation |
+|:--|:--|
+| Identity | Registration, login, JWT access tokens, roles (`user`, `manager`, `admin`) |
+| Task management | Create, list, filter, search, update, assign and delete tasks |
+| Collaboration | Personal notifications and task history / audit log |
+| Backend | FastAPI, Pydantic, SQLAlchemy, PostgreSQL 15 |
+| Frontend | React + Vite |
+| Deployment | Docker Compose locally; ECR, ECS Fargate, RDS, ALB and CloudWatch explored in AWS |
+| Quality assurance | Unit tests, API smoke tests, isolated integration tests, GitHub Actions |
 
 ## Architecture
 
-The system is based on a microservices architecture.
-
-```text
-React frontend
-      |
-      | HTTP REST + JWT
-      v
-Auth Service        Task Service        Notification Service
-      |                  |                       |
-      |                  | internal HTTP          |
-      v                  v                       v
-                 PostgreSQL database
+```mermaid
+flowchart LR
+    C["React / Vite<br/>Browser client"]
+    A["Auth Service<br/>:8001"]
+    T["Task Service<br/>:8002"]
+    N["Notification Service<br/>:8003"]
+    D[("PostgreSQL 15<br/>shared development DB")]
+    C -->|"REST / JWT"| A
+    C -->|"REST / JWT"| T
+    C -->|"REST / JWT"| N
+    T -->|"token validation"| A
+    N -->|"token validation"| A
+    T -->|"notification event"| N
+    A --> D
+    T --> D
+    N --> D
+    classDef service fill:#173454,stroke:#4aa6ce,color:#f4fbff;
+    class A,T,N service;
+    classDef data fill:#204b48,stroke:#4eb6a1,color:#f4fbff;
+    class D data;
 ```
 
-The client communicates only with backend APIs. Services use JWT tokens to protect endpoints. Task Service also sends internal notification events to Notification Service.
+**Important design note:** the three services are independently containerized, but currently **share one PostgreSQL database**. This is a deliberate MVP simplification and is not the database-per-service pattern.
 
-## Services
+Read the detailed [architecture](docs/architecture.md), [request sequence](docs/communication-diagram.md) and [database diagram](docs/database-diagram.md).
 
-### Auth Service
+## Features and access control
 
-Responsible for:
+| Capability | User | Manager | Admin |
+|:--|:--:|:--:|:--:|
+| Personal/assigned tasks | ✓ | ✓ | ✓ |
+| Global task overview | — | ✓ | ✓ |
+| Task assignment | — | ✓ | ✓ |
+| Personal notifications | ✓ | ✓ | ✓ |
+| Global audit log | — | ✓ | ✓ |
+| Manage user roles | — | — | ✓ |
 
-- user registration
-- user login
-- password hashing with bcrypt
-- JWT token generation
-- JWT token validation
-- current user information endpoint
-- user data access
-- administrator role management
+*Exact permissions are enforced server-side and are described in [architecture](docs/architecture.md).*
 
-The first registered user automatically receives the `admin` role. All next users receive the `user` role by default. This makes the administrator workflow possible without manual database changes.
+## Quick start
 
-### Task Service
+**Requirements:** Docker Desktop and Docker Compose. Commands below run from the project root.
 
-Responsible for:
+1. Copy `.env.example` to `.env`, then set a **unique** `POSTGRES_PASSWORD` and strong `JWT_SECRET_KEY` in `.env`. Never commit `.env`.
+2. Start the stack:
 
-- creating tasks
-- listing tasks
-- viewing task details
-- updating tasks
-- deleting tasks
-- assigning tasks to users
-- filtering tasks by status and priority
-- searching tasks by title and description
-- protecting task endpoints with JWT authentication
-- limiting regular users to their own or assigned tasks
-- sending task-event notifications to Notification Service
-
-### Notification Service
-
-Responsible for:
-
-- storing notifications
-- listing notifications for the current user
-- marking notifications as read
-- receiving internal notification events from Task Service
-
-### React Web Client
-
-The web client demonstrates the main system flow:
-
-- welcome screen
-- register and login
-- logout
-- create task
-- edit task
-- list and filter tasks
-- update task status
-- delete task
-- assign task to a selected user for managers and administrators
-- view notifications
-- manager task coordination workflow
-- admin users panel
-- change user roles from the frontend
-
-## Technology Stack
-
-### Backend
-
-- Python
-- FastAPI
-- Pydantic
-- SQLAlchemy
-- JWT
-- bcrypt
-- httpx
-
-### Database
-
-- PostgreSQL
-
-### Containerization
-
-- Docker
-- Docker Compose
-
-### Frontend
-
-- React
-- Vite
-
-### API Documentation
-
-- Swagger UI
-- OpenAPI generated automatically by FastAPI
-
-### Cloud / DevOps
-
-- AWS deployment is planned as a future extension
-- GitHub Actions / CI/CD can be added as a future extension
-
-## API Overview
-
-### Auth Service
-
-Base URL locally:
-
-```text
-http://localhost:8001
+```powershell
+docker compose up -d --build
+docker compose ps
 ```
 
-Swagger:
+3. Open the application and API documentation:
 
-```text
-http://localhost:8001/docs
-```
+| Component | Local URL |
+|:--|:--|
+| Web client | http://localhost:3000 |
+| Auth Swagger | http://localhost:8001/docs |
+| Task Swagger | http://localhost:8002/docs |
+| Notification Swagger | http://localhost:8003/docs |
 
-Available endpoints:
+4. Stop safely, **preserving database data**:
 
-- `GET /`
-- `GET /health`
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /auth/me`
-- `GET /users`
-- `GET /users/{user_id}`
-- `PUT /users/{user_id}/role`
-
-### Task Service
-
-Base URL locally:
-
-```text
-http://localhost:8002
-```
-
-Swagger:
-
-```text
-http://localhost:8002/docs
-```
-
-Available endpoints:
-
-- `GET /`
-- `GET /health`
-- `GET /tasks`
-- `GET /tasks/{task_id}`
-- `POST /tasks`
-- `PUT /tasks/{task_id}`
-- `DELETE /tasks/{task_id}`
-- `PUT /tasks/{task_id}/assign`
-
-Supported query parameters for `GET /tasks`:
-
-- `status`
-- `priority`
-- `search`
-
-### Notification Service
-
-Base URL locally:
-
-```text
-http://localhost:8003
-```
-
-Swagger:
-
-```text
-http://localhost:8003/docs
-```
-
-Available endpoints:
-
-- `GET /`
-- `GET /health`
-- `GET /notifications`
-- `PUT /notifications/{notification_id}/read`
-- `POST /internal/notifications`
-
-The internal endpoint is used by Task Service to create notifications.
-
-### Frontend
-
-Local URL:
-
-```text
-http://localhost:3000
-```
-
-## Local Run
-
-### Requirements
-
-- Docker Desktop
-- Docker Compose
-
-### Start project
-
-```bash
-docker compose up --build
-```
-
-### Stop project
-
-```bash
+```powershell
 docker compose down
 ```
 
-### Start from clean database
+Do **not** use `docker compose down -v` on the working environment unless intentionally deleting the database volume.
 
-```bash
-docker compose down -v --remove-orphans
-docker compose up --build
-```
+## Testing
 
-## Test Flow
+Locally verified during final preparation:
 
-### 1. Register first user
+| Suite | Observed result |
+|:--|:--|
+| Task schema unit tests | **12 passed** |
+| API smoke checks | **6 PASS** |
+| Integration tests | **3 passed** (isolated test stack) |
 
-Open frontend:
+These are historical local results, not a claim that the current GitHub runner has already passed. For reproducible local testing and safety notes, see [Testing guide](docs/testing.md). CI automatically creates an isolated, temporary test stack; it does not depend on a locally running database.
 
-```text
-http://localhost:3000
-```
+## AWS engineering work
 
-Create the first account. The first registered user automatically becomes administrator.
+AWS prototype deployed using **Amazon ECR** (images), **ECS Fargate** (containers), **Amazon RDS for PostgreSQL** (database), **Application Load Balancer** (HTTP routing), and **CloudWatch Logs** (observability), in `eu-central-1`. Resources were stopped or removed after testing to reduce charges. See [AWS deployment overview](docs/aws-deployment.md) for what was built, operational trade-offs and reproduction considerations.
 
-Example:
+## Documentation
 
-```json
-{
-  "email": "admin@example.com",
-  "username": "admin",
-  "password": "admin123"
-}
-```
+| Document | What it explains |
+|:--|:--|
+| [Architecture](docs/architecture.md) | Components, data flow, authorization, boundaries |
+| [Service communication](docs/communication-diagram.md) | End-to-end login/task/notification sequence |
+| [Database design](docs/database-diagram.md) | Entity relationships and schema caveats |
+| [AWS deployment](docs/aws-deployment.md) | Deployment architecture and cost considerations |
+| [Testing](docs/testing.md) | Unit, smoke, integration and CI |
+| [API reference](docs/api-reference.md) | Actual documented endpoint inventory |
+| [Demo walkthrough](docs/demo.md) | Suggested engineering-thesis demonstration |
+| [Projekt — podsumowanie PL](docs/podsumowanie-pl.md) | Short Polish summary for thesis presentation |
+| [Development notes](docs/release-notes.md) | Changes and known limitations |
 
-### 2. Login
-
-Login with the created account. After login the dashboard is available.
-
-### 3. Admin users panel
-
-The administrator can:
-
-- load users
-- search users by email or username
-- see user id, email, username and role
-- change user role between `user`, `manager` and `admin`
-
-Managers can load the user list for task assignment, but they cannot change user roles.
-
-### 4. Create task
-
-The user can create a task with:
-
-- title
-- description
-- status
-- priority
-- deadline
-- assigned user
-
-Deadline format in the frontend:
+## Repository structure
 
 ```text
-YYYY-MM-DD HH:mm
+.
+├── auth-service/                  # Authentication + users
+├── task-service/                  # Task lifecycle + audit
+├── notification-service/          # User notifications
+├── frontend/                      # React application
+├── tests/                         # API smoke and integration tests
+├── tools/                         # CI smoke checks and publication helpers
+├── docs/                          # Architecture / AWS / demo documentation
+├── assets/                        # README visual
+├── .github/workflows/tests.yml    # Automated tests
+├── docker-compose.yml             # Local application
+├── docker-compose.test.yml        # Isolated API test stack
+└── .env.example                    # Safe environment-variable template
 ```
 
-Example:
+## Scope and limitations
 
-```text
-2026-05-20 23:59
-```
+This is an **engineering-thesis MVP**, not a production SaaS. It uses a shared development database, local HTTP, a demonstration-oriented React frontend and in-app notifications (not actual email delivery). Production hardening, database-per-service separation, secret management, TLS and fully automated cloud deployment are possible future improvements. The thesis and repository should describe these distinctions precisely.
 
-### 5. Assign task
+## Credits and provenance
 
-The frontend uses a dropdown with existing users instead of requiring the user to manually type a technical user id.
-
-Assignment is available only for `admin` and `manager` users. Regular users do not see the assignment field and create tasks only for themselves.
-
-### 6. Edit task
-
-Every task item has an `Edit` button. The edit form allows changing:
-
-- title
-- description
-- status
-- priority
-- deadline
-- assigned user
-
-### 7. Filter and search tasks
-
-Tasks can be filtered by:
-
-- status
-- priority
-
-Tasks can also be searched by title or description.
-
-### 8. Notifications
-
-The user can load notifications and mark unread notifications as read.
-
-## Authorization Rules
-
-- unauthenticated requests to protected endpoints are rejected
-- regular users can see only tasks they own or tasks assigned to them
-- regular users do not see the task assignment field in the frontend
-- regular users cannot assign tasks to other users
-- regular users cannot manage user roles
-- managers can see all tasks
-- managers can edit task status, priority, deadline and assignment
-- managers can load the user list only for task assignment
-- managers cannot manage user roles
-- administrators can see all tasks
-- administrators can manage user roles
-- administrators can assign and delete tasks
-
-## Environment Variables
-
-Example variables are stored in `.env.example`.
-
-Important values:
-
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `POSTGRES_DB`
-- `AUTH_DATABASE_URL`
-- `TASK_DATABASE_URL`
-- `NOTIFICATION_DATABASE_URL`
-- `JWT_SECRET_KEY`
-- `JWT_ALGORITHM`
-- `NOTIFICATION_SERVICE_URL`
-- `VITE_AUTH_API_URL`
-- `VITE_TASK_API_URL`
-- `VITE_NOTIFICATION_API_URL`
-
-## Project Structure
-
-```text
-microservices-backend-project
-├── auth-service
-├── task-service
-├── notification-service
-├── frontend
-├── docs
-├── docker-compose.yml
-├── README.md
-├── .env.example
-├── .gitignore
-└── AGENTS.md
-```
-
-## Current Limitations / Future Work
-
-The following elements are planned as future extensions and are not required for the current MVP:
-
-- AWS deployment
-- CI/CD pipeline
-- advanced centralized logging
-- audit log / task history
-- advanced notification types
-- password reset flow
-- production-grade frontend routing
-
-## Status
-
-The current version implements the required MVP and includes additional frontend support for administrator role management, manager task coordination, user-based task assignment, task editing and notifications.
-
-
-## Completed additional requirements
-
-The project now also implements the following requirements from the proposal and optional extensions:
-
-- **Monitoring / logging**: each FastAPI service has `/health` endpoint and request logging middleware with method, path, status code and processing time.
-- **Audit log / task history**: Task Service stores task events in `audit_logs` table. It records task creation, update, assignment and deletion. Available endpoints:
-  - `GET /audit-logs`
-  - `GET /tasks/{task_id}/history`
-- **Service-to-service REST communication**: Task Service and Notification Service validate JWT tokens through Auth Service using HTTP REST endpoint `GET /internal/auth/validate`. Task Service also communicates with Notification Service through REST to create notifications.
-- **Consistent error response format**: all services include exception handlers returning errors as `{ "code": "ERROR_CODE", "message": "...", "details": ... }`.
-- **Required task endpoints**: `GET /tasks/{id}` and `PUT /tasks/{id}/assign` are implemented and protected by role-based authorization.
-
-AWS deployment and full CI/CD deployment pipeline are intentionally left as future work, while the project is prepared for container-based deployment through Docker Compose.
-
-
-## Role-based behavior, notifications and audit log
-
-The application follows a Jira/Trello-like separation between tasks, personal notifications and audit history.
-
-- **User** sees only tasks created by them or assigned to them. A regular user cannot assign tasks to other users and does not see the global audit log.
-- **Manager** sees all tasks, can assign and edit tasks, and can view the global task audit log. A manager cannot change user roles.
-- **Admin** sees all tasks, manages user roles, assigns tasks and can view the global audit log.
-
-Notifications are personal. `GET /notifications` returns only notifications addressed to the currently logged-in user, even for admin and manager accounts. Admins and managers can inspect all tasks through the task list and audit log, but their notification inbox is not filled with private notifications of all users.
-
-The global audit log is available only to `admin` and `manager`. Regular users can access task history only for tasks they own or tasks assigned to them through `GET /tasks/{task_id}/history`.
+Developed as an engineering thesis project by **Alina Razumova**. Project history includes collaborative development; Git commit authorship and credit for earlier contributions are preserved. Some diagrams and documentation originated in the earlier [development repository](https://github.com/AlinaRazumova/microservices-backend-project) and were refined for the thesis presentation.
